@@ -9,4 +9,10 @@ UIKit框架提供了预定义的手势识别，用来检测常见的手势。需
 ### 内置的手势识别来识别常见的手势
 当你设计应用程序的时候，考虑你要使用什么手势识别。然后对于每个手势，确定是否在下表1-1中预定义的手势识别中。
 
-表1-1UIKit框架中的手势识别类
+表1-1UIKit框架中的手势识别
+
+| 手势 | UIKit类 |
+| -----|:----:|
+| 敲击（任意次数的敲击）    | [UITapGestureRecognizer](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UITapGestureRecognizer_Class/index.html#//apple_ref/occ/cl/UITapGestureRecognizer)    |
+| 捏放（用来放大缩小视图）    |  [UIPinchGestureRecognizer](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIPinchGestureRecognizer_Class/index.html#//apple_ref/occ/cl/UIPinchGestureRecognizer)   |
+| g    | h    |
