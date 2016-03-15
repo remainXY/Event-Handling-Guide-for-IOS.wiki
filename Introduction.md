@@ -25,7 +25,8 @@ iOS的控制层和外部附件向应用程序发送远程控制事件，这些�
 # 请参阅
 以同样的方式，iOS设备提供触摸和设备运动的数据，大多数iOS设备具有GPS和指南针的功能，这些生成的低级的数据你的应用程序可能会感兴趣。[Location and Maps Programming Guide](https://developer.apple.com/library/ios/documentation/UserExperience/Conceptual/LocationAwarenessPG/Introduction/Introduction.html#//apple_ref/doc/uid/TP40009497)将讨论如何接收和处理位置数据。
 对于先进的手势识别技术，比如平滑的曲线并施加一个低通过的过滤器，参看：[WWDC 2012: Building Advanced Gesture Recognizers](https://developer.apple.com/videos/wwdc/2012/?id=233)。
-许多iOS Reference Library中的参考示例代码使用了手势识别和事件处理。这其中有以下项目：
+
+许多iOS索引库中的参考示例代码使用了手势识别和事件处理。这其中有以下项目：
 * [Simple Gesture Recognizers](https://developer.apple.com/library/ios/samplecode/SimpleGestureRecognizers/Introduction/Intro.html#//apple_ref/doc/uid/DTS40009460)是理解手势识别的一个很好的起点。这个应用程序演示了如何识别敲击，轻扫，和旋转手势，应用程序通过在触摸位置显示动画图像来响应每个手势。
 * [Handling Touches Using Responder Methods and Gesture Recognizers](https://developer.apple.com/library/ios/samplecode/Touches/Introduction/Intro.html#//apple_ref/doc/uid/DTS40007435)包含了演示如何处理多点触摸来拖动屏幕周围的方形的两个项目。一个是使用手势识别，另一个是使用自定义的触摸事件处理。第二个版本对于理解触摸时期的操作比较有用，因为当触摸发生时屏幕上正显示当前的触摸响应。
 * [MoveMe](https://developer.apple.com/library/ios/samplecode/MoveMe/Introduction/Intro.html#//apple_ref/doc/uid/DTS40007315)展示了如何用动画视图来响应触摸事件。检测此示例项目，以便进一步了解自定义事件处理。
