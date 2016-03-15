@@ -1,12 +1,12 @@
 # 手势识别
-手势识别将低级别事件处理的代码转换成高级的行为动作，它们是附加在视图上的允许视图像控制器那样做出做出响应动作的对象。手势识别通过阐释触摸的动作来判断其是否能根据特定的手势动作而做出相应的响应，比如滑动、捏放或转动。如果它们识别出一个指定的手势，将会把信息发送给目标对象。目标对象是我们通常所说的视图的视图控制器，如图1-1所示对手势做出响应。
+手势识别将低级别事件处理的代码转换成高级的行为动作，它们是你连接到视图的各种对象。手势识别通过阐释触摸的动作来判断其是否能根据特定的手势动作而做出相应的响应，比如滑动、捏放或转动。如果它们识别出一个指定的手势，将会把信息发送给目标对象。目标对象是我们通常所说的视图的视图控制器，如图1-1所示对手势做出响应。
 
 图1-1与视图关联的手势识别
 ![](https://developer.apple.com/library/ios/documentation/EventHandling/Conceptual/EventHandlingiPhoneOS/Art/gestureRecognizer_2x.png)
 ## 使用手势识别来简化事件处理
 UIKit框架提供了预定义的手势识别，用来检测常见的手势。需要的时候最好是使用预定义的手势识别，因为这会减少你自己书写的代码量。此外，使用预定义的标准的手势识别而不是自己定义的可以确保你的应用程序按照用户的期望做出行为动作。
 如果你希望你的应用程序来识别特定的手势，比如勾型或者漩涡状运动，你可以自定义手势识别。为了学习怎样设计和实现自定义的手势识别，请参阅[Creating a Custom Gesture Recognizer](https://developer.apple.com/library/ios/documentation/EventHandling/Conceptual/EventHandlingiPhoneOS/GestureRecognizer_basics/GestureRecognizer_basics.html#//apple_ref/doc/uid/TP40009541-CH2-SW44)
-### 内置的手势识别来识别常见的手势
+### 内置手势识别来识别常见的手势
 当你设计应用程序的时候，考虑你要使用什么手势识别。然后对于每个手势，确定是否在下表1-1中预定义的手势识别中。
 
 表1-1UIKit框架中的手势识别
@@ -15,4 +15,154 @@ UIKit框架提供了预定义的手势识别，用来检测常见的手势。需
 | -----|:----:|
 | 敲击（任意次数的敲击）    | [UITapGestureRecognizer](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UITapGestureRecognizer_Class/index.html#//apple_ref/occ/cl/UITapGestureRecognizer)    |
 | 捏放（用来放大缩小视图）    |  [UIPinchGestureRecognizer](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIPinchGestureRecognizer_Class/index.html#//apple_ref/occ/cl/UIPinchGestureRecognizer)   |
-| g    | h    |
+| 平移或拖动    | [UIPanGestureRecognizer](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIPanGestureRecognizer_Class/index.html#//apple_ref/occ/cl/UIPanGestureRecognizer)    |
+|滑动（向任何方向）|[UISwipeGestureRecognizer](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UISwipeGestureRecognizer_Class/index.html#//apple_ref/occ/cl/UISwipeGestureRecognizer)|
+|旋转（手指向相反方向移动）|[UIRotationGestureRecognizer](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIRotateGestureRecognizer_Class/index.html#//apple_ref/occ/cl/UIRotationGestureRecognizer)|
+|长按（也叫点击并按住）|[UILongPressGestureRecognizer](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UILongPressGestureRecognizer_Class/index.html#//apple_ref/occ/cl/UILongPressGestureRecognizer)|
+
+你的应用程序应该只用用户期望的方式来响应这些手势，例如，捏放手势用来放大和缩小而点击则是选择某个东西。有关如何正确的使用手势的准则，请参阅Apps Respond to Gestures, Not Clicks。
+### 将手势识别关联到一个视图
+每一个手势识别都只和一个视图有关，与此相反，一个视图可以和多个手势识别关联，因为单一的视图应该要能对许多不同的手势做出响应。对于一个发生在特定视图上的手势，你必须将手势识别关联到那个视图上。当用户触摸该视图的时候，手势识别将在视图对象之前接收到该触摸发生的信息。最终，手势识别将代表视图对这个触摸动作做出响应。
+### 手势触发操作消息
+当一个手势识别识别出其特定的手势后，它给它的目标发送一个操作动作消息。如果要想创建一个手势识别，你需要初始化一个目标和操作动作。
+### 离散和连续手势
+手势是离散的或连续的。一个离散手势，比如点击，只发生一次。一个连续手势，比如捏放，发生持续一段时间。对于离散的手势，手势识别将给目标发送一个单一的操作动作消息。对于连续的手势，手势识别将保持发送操作动作消息给目标直到多点触摸序列结束，如图1-2。
+
+图1-2 离散和连续手势
+![](https://developer.apple.com/library/ios/documentation/EventHandling/Conceptual/EventHandlingiPhoneOS/Art/discrete_vs_continuous_2x.png)
+## 用手势识别来响应事件
+你需要做三件事来将一个内置的手势识别添加到应用程序：
+
+1. 创建并配置一个手势识别实例。
+   步骤包括分配一个目标，操作以及有时候分配手势指定的各种属性（比如numberOfTapsRequired）。
+2. 把手势识别连接到一个视图。
+3. 实现处理手势的操作方法。
+
+### 使用界面生成器（Interface Builder）来添加一个手势识别到应用程序
+在Xcode的界面生成器中，添加手势识别到应用程序跟你添加任何对象到用户界面是一个样的————就是从对象库中拖拉手势识别到一个视图中。当你完成该操作后，手势识别将自动连接到那个视图。你可以检查手势识别被连接到了哪个视图，并且如果有必要，你可以在nib文件中更改该连接。
+当你创建完手势识别对象后，你需要创建并连接一个操作方法。任何时候手势识别识别手势的时候都将调用该方法。但是如果你要在此操作方法之外引用手势识别，你还应该为手势识别创建并连接一个出口（outlet）变量。你的代码应该跟列表1-1相似。
+
+列表1-1 用界面生成器添加一个手势识别到应用程序
+```swift
+@interface APLGestureRecognizerViewController ()
+@property (nonatomic, strong) IBOutlet UITapGestureRecognizer *tapRecognizer;
+@end
+ 
+@implementation
+- (IBAction)displayGestureForTapRecognizer:(UITapGestureRecognizer *)recognizer
+     // Will implement method later...
+}
+@end
+```
+###通过程序添加一个手势识别
+你可以通过分配和初始化一个具体的[UIGestureRecognizer](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIGestureRecognizer_Class/index.html#//apple_ref/occ/cl/UIGestureRecognizer)子类实例来创建一个手势识别，比如[UIPinchGestureRecognizer](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIPinchGestureRecognizer_Class/index.html#//apple_ref/occ/cl/UIPinchGestureRecognizer)。当初始化完手势识别时，指定一个目标对象和一个操作选择器，正如列表1-2中所示，通常目标对象就是视图的控制器。
+如果你通过程序创建了一个手势识别，你需要调用[addGestureRecognizer：](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIView_Class/index.html#//apple_ref/occ/instm/UIView/addGestureRecognizer:)方法来把它连接到视图。列表1-2创建了一个单个敲击手势识别，指定识别该手势需要一个敲击，然后把手势识别对象连接到一个视图。通常，你在视图控制器的[viewDidLoad](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIViewController_Class/index.html#//apple_ref/occ/instm/UIViewController/viewDidLoad)方法里创建手势识别，如列表1-2所示。
+
+列表1-2 通过程序创建一个单一的敲击的手势识别
+```swift
+- (void)viewDidLoad {
+     [super viewDidLoad];
+ 
+     // Create and initialize a tap gesture
+     UITapGestureRecognizer *tapRecognizer = [[UITapGestureRecognizer alloc]
+          initWithTarget:self action:@selector(respondToTapGesture:)];
+ 
+     // Specify that the gesture must be a single tap
+     tapRecognizer.numberOfTapsRequired = 1;
+ 
+     // Add the tap gesture recognizer to the view
+     [self.view addGestureRecognizer:tapRecognizer];
+ 
+     // Do any additional setup after loading the view, typically from a nib
+}
+
+```
+### 响应离散手势
+当你创建一个手势识别时，你把该手势识别连接到一个操作方法。使用该操作方法来响应手势识别的手势。列表1-3提供了一个响应一个离散手势的例子。当用户敲击了带有手势识别的视图时，视图控制器显示一个图像视图表示“敲击”动作发生。showGestureForTapRecognizer:方法决定了视图中手势的位置，该位置从手势识别的[locationInView:](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIGestureRecognizer_Class/index.html#//apple_ref/occ/instm/UIGestureRecognizer/locationInView:)特性中获取，然后在该位置显示图片。
+注意：之后的3段代码来自[Simple Gesture Recognizers ](https://developer.apple.com/library/ios/samplecode/SimpleGestureRecognizers/Introduction/Intro.html#//apple_ref/doc/uid/DTS40009460)样本代码工程，你可以查看它以获得更多的上下文。
+
+列表1-3 处理一个双击手势
+```swift
+- (IBAction)showGestureForTapRecognizer:(UITapGestureRecognizer *)recognizer {
+       // Get the location of the gesture
+      CGPoint location = [recognizer locationInView:self.view];
+ 
+       // Display an image view at that location
+      [self drawImageForGestureRecognizer:recognizer atPoint:location];
+ 
+       // Animate the image view so that it fades out
+      [UIView animateWithDuration:0.5 animations:^{
+           self.imageView.alpha = 0.0;
+      }];
+}
+```
+每个手势识别都有它自己的特性集，比如列表1-4中，showGestureForSwipeRecognizer:方法使用滑动手势识别方向属性来决定用户是向左轻扫还是向右。然后它使用该值来让图像从滑动方向淡出。
+
+列表1-4 响应一个向左或向右轻扫的手势
+```swift
+// Respond to a swipe gesture
+- (IBAction)showGestureForSwipeRecognizer:(UISwipeGestureRecognizer *)recognizer {
+       // Get the location of the gesture
+       CGPoint location = [recognizer locationInView:self.view];
+ 
+       // Display an image view at that location
+       [self drawImageForGestureRecognizer:recognizer atPoint:location];
+ 
+       // If gesture is a left swipe, specify an end location
+       // to the left of the current location
+       if (recognizer.direction == UISwipeGestureRecognizerDirectionLeft) {
+            location.x -= 220.0;
+       } else {
+            location.x += 220.0;
+       }
+ 
+       // Animate the image view in the direction of the swipe as it fades out
+       [UIView animateWithDuration:0.5 animations:^{
+            self.imageView.alpha = 0.0;
+            self.imageView.center = location;
+       }];
+}
+```
+### 响应连续手势
+连续的手势允许应用程序在手势发生时响应。比如，用户可以在捏放的同时看到缩放的效果，或者允许用户拖动屏幕上的对象。
+列表1-5以跟手势同样的旋转角度显示一个“Rotate”图片，并且当用户停止旋转时，以动画的形式让其在旋转回水平方向的同时淡出。当用户旋转他的手指时，持续调用showGestureForRotationRecognizer:方法直到两个手指离开。
+
+列表1-5 响应一个旋转手势
+```swift
+// Respond to a rotation gesture
+- (IBAction)showGestureForRotationRecognizer:(UIRotationGestureRecognizer *)recognizer {
+       // Get the location of the gesture
+       CGPoint location = [recognizer locationInView:self.view];
+ 
+       // Set the rotation angle of the image view to
+       // match the rotation of the gesture
+       CGAffineTransform transform = CGAffineTransformMakeRotation([recognizer rotation]);
+       self.imageView.transform = transform;
+ 
+       // Display an image view at that location
+       [self drawImageForGestureRecognizer:recognizer atPoint:location];
+ 
+      // If the gesture has ended or is canceled, begin the animation
+      // back to horizontal and fade out
+      if (([recognizer state] == UIGestureRecognizerStateEnded) || ([recognizer state] == UIGestureRecognizerStateCancelled)) {
+           [UIView animateWithDuration:0.5 animations:^{
+                self.imageView.alpha = 0.0;
+                self.imageView.transform = CGAffineTransformIdentity;
+           }];
+      }
+ 
+}
+```
+每次调用该方法时，图片都在drawImageForGestureRecognizer:方法中被设置为不透明。当手势完成时，图片在animateWithDuration:方法中被设置为透明。showGestureForRotationRecognizer:方法通过检查手势识别的状态来判断手势识别是否完成。关于这些状态的更多信息，请看[Gesture Recognizers Operate in a Finite State Machine](https://developer.apple.com/library/ios/documentation/EventHandling/Conceptual/EventHandlingiPhoneOS/GestureRecognizer_basics/GestureRecognizer_basics.html#//apple_ref/doc/uid/TP40009541-CH2-SW22)。
+## 如何定义手势识别的交互
+通常情况下，当你把手势识别添加到应用程序的时候，你需要了解你想要你的识别之间如何交互，或者跟应用程序的其他触摸事件处理代码如何发生交互。想要完成这些，你首先需要理解更多点关于手势识别如何工作的知识。
+### 手势识别在一个有限状态机里操作
+手势识别以一种预定义的方式从一个状态过渡到另一个状态。对于每种状态都可以根据它们遇到的特定条件过渡到几种可能的未来的状态之一。确切的状态机根据手势识别是离散的或是连续的，正如图1-3中所示。所有的手势识别在一个可能的状态（[UIGestureRecognizerStatePossible](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIGestureRecognizer_Class/index.html#//apple_ref/c/econst/UIGestureRecognizerStatePossible)）中开始，它们分析接收到的任何多点触摸序列，并且在分析过程中识别手势成功或者识别一个手势失败。识别手势失败意味着手势识别过渡到失败状态（[UIGestureRecognizerStateFailed](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIGestureRecognizer_Class/index.html#//apple_ref/c/econst/UIGestureRecognizerStateFailed)）。
+
+图1-3 手势识别的状态机
+![](https://developer.apple.com/library/ios/documentation/EventHandling/Conceptual/EventHandlingiPhoneOS/Art/gr_state_transitions_2x.png)
+当一个离散手势识别出它的手势，手势识从可能状态过渡到被识别状态（[UIGestureRecognizerStateRecognized](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIGestureRecognizer_Class/index.html#//apple_ref/c/econst/UIGestureRecognizerStateRecognized)），然后完成识别过程。
+对于连续手势，当第一次被识别时，手势识别从可能状态开始（[UIGestureRecognizerStateBegan](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIGestureRecognizer_Class/index.html#//apple_ref/c/econst/UIGestureRecognizerStateBegan)）转变。然后它从开始状态过渡到改变状态（[UIGestureRecognizerStateChanged](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIGestureRecognizer_Class/index.html#//apple_ref/c/econst/UIGestureRecognizerStateChanged)），当手势发生时又从改变状态到改变状态。当用户的最后一个手指从视图上离开，手势识别过渡到结束状态（[UIGestureRecognizerStateEnded](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIGestureRecognizer_Class/index.html#//apple_ref/c/econst/UIGestureRecognizerStateEnded)），识别完成。注意最终状态是识别完成状态的一个别名。
+如果一个连续手势不再符合预期的转变，那么它将从改变状态过渡到取消状态（[UIGestureRecognizerStateCancelled](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIGestureRecognizer_Class/index.html#//apple_ref/c/econst/UIGestureRecognizerStateCancelled)）。
+当每一个手势识别状态改变时，手势识别将向其目标发送一个操作消息，除非它过渡到失败或者取消状态。然而，一个离散手势识别只在它从可能状态过渡到被识别状态时才发送一个单个的操作消息给目标。一个连续手势识别在状态发生改变时发送多个操作消息。
+当一个手势识别到底被识别（或结束）状态时，它把状态重置为可能状态，把状态重置为可能状态不会触发一个操作消息。
