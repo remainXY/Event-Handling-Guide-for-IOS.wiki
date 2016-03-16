@@ -173,6 +173,7 @@ UIKit框架提供了预定义的手势识别，用来检测常见的手势。需
 * 允许两个手势识别来同时操作。
 * 阻止某个手势识别分析某个触摸事件。
 使用[UIGestureRecognizer](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIGestureRecognizer_Class/index.html#//apple_ref/occ/cl/UIGestureRecognizer)类方法，委托方法，以及其子类来影响这些行为。
+
 ### 为两个手势识别声明一个特定的顺序
 想象一下，你要识别一个快速滑动（swipe）和一个慢速拖动（pan）手势，你想要用这两个手术触发不同的操作。默认情况下，当用户尝试快速滑动（swipe）时，该手势会被理解为一个慢速拖动（pan）的手势。这是因为快速滑动swipe（一个离散手势）在满足各种必要条件被理解为一个快速滑动swipe之前，首先满足了慢速拖动pan（一个连续手势）手势的各种必要条件。
 要想视图同时识别快速滑动（swipe）和慢速拖动（pan）的手势，你要快速滑动（swipe）手势识别在慢速拖动（pan）手势识别之前来分析触摸事件。如果快速滑动（swipe）手势识别已经确定某个触摸式一个swipe，那么慢速拖动（pan）手势识别就没有必要再去分析该触摸事件。如果快速滑动（swipe）手势识别确定该触摸事件不是一个swipe，它过渡到了失败状态，然后慢速拖动（pan）手势识别才开始分析该触摸事件。
