@@ -175,3 +175,17 @@ UIKit框架提供了预定义的手势识别，用来检测常见的手势。需
 使用[UIGestureRecognizer](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIGestureRecognizer_Class/index.html#//apple_ref/occ/cl/UIGestureRecognizer)类方法，委托方法，以及其子类来影响这些行为。
 ### 为两个手势识别声明一个特定的顺序
 想象一下，你要识别一个快速滑动（swipe）和一个慢速拖动（pan）手势，你想要用这两个手术触发不同的操作。默认情况下，当用户尝试快速滑动（swipe）时，该手势会被理解为一个慢速拖动（pan）的手势。这是因为快速滑动swipe（一个离散手势）在满足各种必要条件被理解为一个快速滑动swipe之前，首先满足了慢速拖动pan（一个连续手势）手势的各种必要条件。
+要想视图同时识别快速滑动（swipe）和慢速拖动（pan）的手势，你要快速滑动（swipe）手势识别在慢速拖动（pan）手势识别之前来分析触摸事件。如果快速滑动（swipe）手势识别已经确定某个触摸式一个swipe，那么慢速拖动（pan）手势识别就没有必要再去分析该触摸事件。如果快速滑动（swipe）手势识别确定该触摸事件不是一个swipe，它过渡到了失败状态，然后慢速拖动（pan）手势识别才开始分析该触摸事件。
+你可以通过调用手势识别的[requireGestureRecognizerToFail:](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIGestureRecognizer_Class/index.html#//apple_ref/occ/instm/UIGestureRecognizer/requireGestureRecognizerToFail:)方法来说明两个手势识别之间这种类型的关系，如列表1-6所示。在该列表中，两个手势识别都被连接到了相同的视图上。
+
+列表1-6 慢速拖动（pan）手势识别要求快速滑动（swipe）手势识别到达失败状态
+```swift
+- (void)viewDidLoad {
+       [super viewDidLoad];
+       // Do any additional setup after loading the view, typically from a nib
+       [self.panRecognizer requireGestureRecognizerToFail:self.swipeRecognizer];
+}
+```
+requireGestureRecognizerToFail:方法给接受者发送了一个消息，并且指定了一些其他手势识别，它们必须在接收识别开始工作之前进入到失败状态。当它等待其它手势识别过渡到失败状态期间，接收识别始终处于可能（Possible）状态。如果其他手势识别失败了，接收识别开始分析触摸事件并移动到下个状态。换句话说，如果其它手势识别过渡到被识别或者开始识别状态，接收识别就过渡到失败状态。关于状态过渡的更多信息，请查阅[Gesture Recognizers Operate in a Finite State Machine](https://developer.apple.com/library/ios/documentation/EventHandling/Conceptual/EventHandlingiPhoneOS/GestureRecognizer_basics/GestureRecognizer_basics.html#//apple_ref/doc/uid/TP40009541-CH2-SW22)。
+注意：如果你的应用程序可以同时识别单击和双击，并且你的单击手势识别不要求双击手势识别处于失败状态，那么即使是用户双击时，你也因该期待在双击操作之前接收单击操作。该行为是有意设计的，因为最好的用户体验通常需要开启多种类型的操作。
+如果你想要这两种操作不兼容，你的单击识别必须要求双击识别进入失败状态，然而，这样你的单击操作会之后用户的输入，因为单击识别会等到双击识别失败后才开始识别。
