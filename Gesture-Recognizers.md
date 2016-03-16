@@ -190,3 +190,47 @@ UIKit框架提供了预定义的手势识别，用来检测常见的手势。需
 requireGestureRecognizerToFail:方法给接受者发送了一个消息，并且指定了一些其他手势识别，它们必须在接收识别开始工作之前进入到失败状态。当它等待其它手势识别过渡到失败状态期间，接收识别始终处于可能（Possible）状态。如果其他手势识别失败了，接收识别开始分析触摸事件并移动到下个状态。换句话说，如果其它手势识别过渡到被识别或者开始识别状态，接收识别就过渡到失败状态。关于状态过渡的更多信息，请查阅[Gesture Recognizers Operate in a Finite State Machine](https://developer.apple.com/library/ios/documentation/EventHandling/Conceptual/EventHandlingiPhoneOS/GestureRecognizer_basics/GestureRecognizer_basics.html#//apple_ref/doc/uid/TP40009541-CH2-SW22)。
 注意：如果你的应用程序可以同时识别单击和双击，并且你的单击手势识别不要求双击手势识别处于失败状态，那么即使是用户双击时，你也因该期待在双击操作之前接收单击操作。该行为是有意设计的，因为最好的用户体验通常需要开启多种类型的操作。
 如果你想要这两种操作不兼容，你的单击识别必须要求双击识别进入失败状态，然而，这样你的单击操作会之后用户的输入，因为单击识别会等到双击识别失败后才开始识别。
+### 阻止手势识别分析触摸事件
+你可以通过添加一个委托对象到手势识别来改变手势识别的行为。[UIGestureRecognizerDelegate](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIGestureRecognizerDelegate_Protocol/index.html#//apple_ref/occ/intf/UIGestureRecognizerDelegate)协议提供了一组方法来阻止手势识别来分析触摸事件。你可以选择使用协议中的[gestureRecognizer:shouldReceiveTouch:](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIGestureRecognizerDelegate_Protocol/index.html#//apple_ref/occ/intfm/UIGestureRecognizerDelegate/gestureRecognizer:shouldReceiveTouch:)方法和[gestureRecognizerShouldBegin:](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIGestureRecognizerDelegate_Protocol/index.html#//apple_ref/occ/intfm/UIGestureRecognizerDelegate/gestureRecognizerShouldBegin:)方法中的一个来使用。
+当一个触摸事件开始时，如果你可以立即确定手势识别是否应该考虑该触摸，使用[gestureRecognizer:shouldReceiveTouch:](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIGestureRecognizerDelegate_Protocol/index.html#//apple_ref/occ/intfm/UIGestureRecognizerDelegate/gestureRecognizer:shouldReceiveTouch:)方法来实现，每次有新触摸时都调用该方法。阻止手势识别注意到一个触摸事件的发生，返回NO，默认值是YES，该方法不改变手势识别的状态。
+列表1-7使用[gestureRecognizer:shouldReceiveTouch:](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIGestureRecognizerDelegate_Protocol/index.html#//apple_ref/occ/intfm/UIGestureRecognizerDelegate/gestureRecognizer:shouldReceiveTouch:)这个委托方法来组织手势识别来接收到来自一个自定义子视图中发生的触摸。当一个触摸事件发生时，[gestureRecognizer:shouldReceiveTouch:](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIGestureRecognizerDelegate_Protocol/index.html#//apple_ref/occ/intfm/UIGestureRecognizerDelegate/gestureRecognizer:shouldReceiveTouch:)方法被调用，它用来确定用户是否自定义了视图，如果自定义了，将阻止手势识别接收触摸事件。
+
+列表1-7 阻止手势识别接收触摸事件
+```swift
+- (void)viewDidLoad {
+    [super viewDidLoad];
+    // Add the delegate to the tap gesture recognizer
+    self.tapGestureRecognizer.delegate = self;
+}
+ 
+// Implement the UIGestureRecognizerDelegate method
+-(BOOL)gestureRecognizer:(UIGestureRecognizer *)gestureRecognizer shouldReceiveTouch:(UITouch *)touch {
+    // Determine if the touch is inside the custom subview
+    if ([touch view] == self.customSubview){
+        // If it is, prevent all of the delegate's gesture recognizers
+        // from receiving the touch
+        return NO;
+    }
+    return YES;
+}
+```
+如果你需要在确定手势识别是否应该分析一个触摸事件之前一直等待，使用[gestureRecognizerShouldBegin:](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIGestureRecognizerDelegate_Protocol/index.html#//apple_ref/occ/intfm/UIGestureRecognizerDelegate/gestureRecognizerShouldBegin:)委托方法。通常来说，如果你有一个UIView或UIControl子类并带有跟手势识别冲突的自定义触摸事件处理，你可以使用该方法。返回NO使得手势识别立刻进入失败状态，以允许其他触摸处理来处理。当手势识别想要过渡到可能（Possible）状态以外的状态时，如果手势识别将阻止一个视图或控件接收一个触摸事件，该方法被调用。
+如果你的视图或者视图控制器不能成为手势识别委托，你可以使用UIView的[gestureRecognizerShouldBegin:](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIView_Class/index.html#//apple_ref/occ/instm/UIView/gestureRecognizerShouldBegin:)方法，该方法的签名和实现是一样的。
+### 开启同时使用的手势识别
+默认情况下，两个手势识别不能同时识别它们的不同手势，但是，假设你想让用户可以同时捏放并旋转一个视图，你需要改变默认行为，你可以通过调用[gestureRecognizer:shouldRecognizeSimultaneouslyWithGestureRecognizer:](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIGestureRecognizerDelegate_Protocol/index.html#//apple_ref/occ/intfm/UIGestureRecognizerDelegate/gestureRecognizer:shouldRecognizeSimultaneouslyWithGestureRecognizer:)方法来实现。该方法是[ UIGestureRecognizerDelegate](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIGestureRecognizerDelegate_Protocol/index.html#//apple_ref/occ/intf/UIGestureRecognizerDelegate)协议的一个可选方法。当一个手势识别的手势分析可能阻碍另一个手势识别识别它的手势可以调用这个方法，反之亦然。该方法默认返回NO，当你想让两个手势识别同时分析它们的手势时，返回YES。
+注意：你只在一个手势识别需要开启同时识别功能时才需要实现一个委托并返回YES，然而，它还意味着返回NO并不一定阻止同时识别功能，因为其他手势识别的委托可能发那会了YES。
+### 给两个手势识别指定一个单向关系
+如果你想要控制两个手势识别是如何交互的，但是你需要指定一个单向关系，你可以重写[canPreventGestureRecognizer:](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIGestureRecognizer_Class/index.html#//apple_ref/occ/instm/UIGestureRecognizer/canPreventGestureRecognizer:)或[canBePreventedByGestureRecognizer:](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIGestureRecognizer_Class/index.html#//apple_ref/occ/instm/UIGestureRecognizer/canBePreventedByGestureRecognizer:)子类方法并返回NO（默认为YES）。比如，如果你想用一个旋转手势阻止一个捏放手势，但是你又不想捏放手势阻止一个旋转手势，你可以用如下语句指定:
+
+`[rotationGestureRecognizer canPreventGestureRecognizer:pinchGestureRecognizer];`
+
+同时，重写旋转手势别的子类方法来返回NO，更多管理如何子类化UIGestureRecognizer的信息，请参阅[Creating a Custom Gesture Recognizer](https://developer.apple.com/library/ios/documentation/EventHandling/Conceptual/EventHandlingiPhoneOS/GestureRecognizer_basics/GestureRecognizer_basics.html#//apple_ref/doc/uid/TP40009541-CH2-SW44)。
+如果没有手势需要阻止另外手势，使用[gestureRecognizer:shouldRecognizeSimultaneouslyWithGestureRecognizer:](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIGestureRecognizerDelegate_Protocol/index.html#//apple_ref/occ/intfm/UIGestureRecognizerDelegate/gestureRecognizer:shouldRecognizeSimultaneouslyWithGestureRecognizer:)，它在[Permitting Simultaneous Gesture Recognition](https://developer.apple.com/library/ios/documentation/EventHandling/Conceptual/EventHandlingiPhoneOS/GestureRecognizer_basics/GestureRecognizer_basics.html#//apple_ref/doc/uid/TP40009541-CH2-SW30)里面描述。默认情况下，捏放手势阻止旋转手势，或者旋转手势阻止捏放手势，因为两个手势不能同时被识别。
+### 跟其他的用户界面控件交互
+在iOS 6.0 或以后的版本中，默认控件操作方法阻止重复手势识别的行为。比如，一个按钮的默认操作是一个单击。如果你有一个单击手势识别绑定到了一个按钮的父视图上，然后用户点击该按钮，最后按钮的操作方法接收触摸事件而不是手势识别。它只用于手势识别跟一个控件的默认操作重复时，包括：
+* 单个手指在[UIButton](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIButton_Class/index.html#//apple_ref/occ/cl/UIButton)，[UISwitch](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UISwitch_Class/index.html#//apple_ref/occ/cl/UISwitch)，[UIStepper](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIStepper_Class/index.html#//apple_ref/occ/cl/UIStepper)，[UISegmentedControl](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UISegmentedControl_Class/index.html#//apple_ref/occ/cl/UISegmentedControl)和[UIPageControl](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIPageControl_Class/index.html#//apple_ref/occ/cl/UIPageControl)上的单击。
+* 单个手势在[UISlider](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UISlider_Class/index.html#//apple_ref/occ/cl/UISlider)上的快速滑动（swipe），轻扫方向跟slider平行。
+* 单个手指在[UISwitch](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UISwitch_Class/index.html#//apple_ref/occ/cl/UISwitch)控件上的慢速拖动（pan）手势，方向跟switch平行。
+如果你有一个这些控件的自定义子类，你想要改变其默认操作，把手势识别直接连接到控件而不是连接到其父视图。然后，手势识别首先接收到触摸事件。像往常一样，请确保你已经阅读了[iOS Human Interface Guidelines](https://developer.apple.com/library/ios/documentation/UserExperience/Conceptual/MobileHIG/index.html#//apple_ref/doc/uid/TP40006556)文档以确保你的应用程序提供了一个直观的用户体验，特别是当你重写一个标准控件的默认行为时。
+## 手势识别解释原始触摸事件
+目前为止，你已经学习了关于手势以及应用程序如何识别并响应它们。然而，要想创建一个自定义手势识别或想控制手势识别如何跟视图的触摸事件处理相交互，你需要更具体地思考触摸和事件的方方面面。
