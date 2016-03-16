@@ -232,5 +232,6 @@ requireGestureRecognizerToFail:方法给接受者发送了一个消息，并且�
 * 单个手势在[UISlider](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UISlider_Class/index.html#//apple_ref/occ/cl/UISlider)上的快速滑动（swipe），轻扫方向跟slider平行。
 * 单个手指在[UISwitch](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UISwitch_Class/index.html#//apple_ref/occ/cl/UISwitch)控件上的慢速拖动（pan）手势，方向跟switch平行。
 如果你有一个这些控件的自定义子类，你想要改变其默认操作，把手势识别直接连接到控件而不是连接到其父视图。然后，手势识别首先接收到触摸事件。像往常一样，请确保你已经阅读了[iOS Human Interface Guidelines](https://developer.apple.com/library/ios/documentation/UserExperience/Conceptual/MobileHIG/index.html#//apple_ref/doc/uid/TP40006556)文档以确保你的应用程序提供了一个直观的用户体验，特别是当你重写一个标准控件的默认行为时。
+
 ## 手势识别解释原始触摸事件
 目前为止，你已经学习了关于手势以及应用程序如何识别并响应它们。然而，要想创建一个自定义手势识别或想控制手势识别如何跟视图的触摸事件处理相交互，你需要更具体地思考触摸和事件的方方面面。
