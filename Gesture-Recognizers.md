@@ -166,3 +166,12 @@ UIKit框架提供了预定义的手势识别，用来检测常见的手势。需
 如果一个连续手势不再符合预期的转变，那么它将从改变状态过渡到取消状态（[UIGestureRecognizerStateCancelled](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIGestureRecognizer_Class/index.html#//apple_ref/c/econst/UIGestureRecognizerStateCancelled)）。
 当每一个手势识别状态改变时，手势识别将向其目标发送一个操作消息，除非它过渡到失败或者取消状态。然而，一个离散手势识别只在它从可能状态过渡到被识别状态时才发送一个单个的操作消息给目标。一个连续手势识别在状态发生改变时发送多个操作消息。
 当一个手势识别到底被识别（或结束）状态时，它把状态重置为可能状态，把状态重置为可能状态不会触发一个操作消息。
+### 跟其他手势识别发生交互
+一个视图可以连接多个手势识别，使用视图的手势识别特性来确定视图都连接了哪些手势识别。你还可以分别使用[addGestureRecognizer:](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIView_Class/index.html#//apple_ref/occ/instm/UIView/addGestureRecognizer:)和[removeGestureRecognizer:](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIView_Class/index.html#//apple_ref/occ/instm/UIView/removeGestureRecognizer:)方法添加和删除视图上的手势识别来动态改变视图如何处理手势。
+当视图带有多个手势识别时，你可能想要改变处于竞争地位的手势识别时如何接收和分析触摸事件。默认情况下，没有设置哪个手势识别首先接收到第一个触摸事件，因此每次触摸都可以以不同的顺序传送给手势识别。你可以重写该默认行为来：
+* 指定一个手势识别应该比另一个手势识别有限分析某个触摸事件。
+* 允许两个手势识别来同时操作。
+* 阻止某个手势识别分析某个触摸事件。
+使用[UIGestureRecognizer](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIGestureRecognizer_Class/index.html#//apple_ref/occ/cl/UIGestureRecognizer)类方法，委托方法，以及其子类来影响这些行为。
+### 为两个手势识别声明一个特定的顺序
+想象一下，你要识别一个快速滑动（swipe）和一个慢速拖动（pan）手势，你想要用这两个手术触发不同的操作。默认情况下，当用户尝试快速滑动（swipe）时，该手势会被理解为一个慢速拖动（pan）的手势。这是因为快速滑动swipe（一个离散手势）在满足各种必要条件被理解为一个快速滑动swipe之前，首先满足了慢速拖动pan（一个连续手势）手势的各种必要条件。
