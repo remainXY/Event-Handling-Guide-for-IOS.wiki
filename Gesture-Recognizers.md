@@ -263,11 +263,13 @@ requireGestureRecognizerToFail:方法给接受者发送了一个消息，并且�
 
 图1-6 触摸消息序列
 ![](https://developer.apple.com/library/ios/documentation/EventHandling/Conceptual/EventHandlingiPhoneOS/Art/recognize_touch_2x.png)
+
 1. 窗口在开始（Began）阶段发送两个触摸对象————通过[touchesBegan:withEvent:](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIGestureRecognizer_Class/index.html#//apple_ref/occ/instm/UIGestureRecognizer/touchesBegan:withEvent:)方法给手势识别。手势识别还不能识别该手势，因此它的状态时可能（Possible）状态，窗口发送这些同样的触摸事件给手势识别相关的视图。
 2. 窗口在移动（Moved）阶段发送两个触摸对象————通过[touchesMoved:withEvent:](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIGestureRecognizer_Class/index.html#//apple_ref/occ/instm/UIGestureRecognizer/touchesMoved:withEvent:)方法给手势识别。识别器仍然不能检测该手势，状态还是处于可能（Possible）状态，窗口然后发送这些触摸事件到相关联的视图。
 3. 窗口在结束（Ended）阶段发送一个触摸对象————通过[touchesEnded:withEvent:](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIGestureRecognizer_Class/index.html#//apple_ref/occ/instm/UIGestureRecognizer/touchesEnded:withEvent:)方法给手势识别。虽然该触摸对象对于手势来说信息还不够，但是窗口还是把该对象扣住（withhold）不发送给视图。
 4. 窗口在结束（Ended）阶段发送另一个触摸对象。手势识别是可以识别出该手势的，因此把该状态设置为被识别（Recongnized）状态，就在第一个操作信息被发送之前，视图调用[touchesCancelled:withEvent:](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIResponder_Class/index.html#//apple_ref/occ/instm/UIResponder/touchesCancelled:withEvent:)方法来使先前在开始（Began）和移动（Moved）阶段发送的触摸对象无效，触摸事件在结束(Ended)阶段被取消。
-现在假设手势识别在最后一步确定它正在分析的多点触摸序列不是它的手势，它把状态设置为[UIGestureRecognizerStateFailed](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIGestureRecognizer_Class/index.html#//apple_ref/c/econst/UIGestureRecognizerStateFailed），然后窗口在结束（Ended）阶段发送这两个触摸对象给其相关联的视图————通过[touchesEnded:withEvent:](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIResponder_Class/index.html#//apple_ref/occ/instm/UIResponder/touchesEnded:withEvent:)消息。
+
+现在假设手势识别在最后一步确定它正在分析的多点触摸序列不是它的手势，它把状态设置为[UIGestureRecognizerStateFailed](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIGestureRecognizer_Class/index.html#//apple_ref/c/econst/UIGestureRecognizerStateFailed)，然后窗口在结束（Ended）阶段发送这两个触摸对象给其相关联的视图————通过[touchesEnded:withEvent:](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIResponder_Class/index.html#//apple_ref/occ/instm/UIResponder/touchesEnded:withEvent:)消息。
 一个连续手势的手势识别遵循一个相似的序列，除了它更有可能在触摸对象到达结束（Ended）阶段之前就识别出它的手势，一旦识别出它的手势，它把状态设置为[UIGestureRecognizerStateBegan](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIGestureRecognizer_Class/index.html#//apple_ref/c/econst/UIGestureRecognizerStateBegan)（而不是被识别（Recongnized）状态）。窗口把多点触摸序列中的所有子序列触摸对象发送给手势识别器，而不是发送到相关联的视图。
 ### 影响到视图的各个触摸额传递
 你可以改变[UIGestureRecognizer](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIGestureRecognizer_Class/index.html#//apple_ref/occ/cl/UIGestureRecognizer)特性的几个值来改变默认传递路径，让它们以特定的方式传递。如果你改变这些默认的特性值，一下行为将发生变化：
