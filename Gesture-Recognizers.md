@@ -250,4 +250,5 @@ requireGestureRecognizerToFail:方法给接受者发送了一个消息，并且�
 * [touchesEnded:withEvent:](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIResponder_Class/index.html#//apple_ref/occ/instm/UIResponder/touchesEnded:withEvent:)方法，当一个或多个手指离开屏幕时调用。
 * [touchesCancelled:withEvent:](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIResponder_Class/index.html#//apple_ref/occ/instm/UIResponder/touchesCancelled:withEvent:)方法，当触摸序列被系统事件取消时调用，比如有一个来电。
 每个方法都跟一个触摸阶段相关联，比如，touchesBegan:withEvent:方法跟[UITouchPhaseBegan](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UITouch_Class/index.html#//apple_ref/c/econst/UITouchPhaseBegan)方法相关联。触摸对象阶段被存储在其[phase](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UITouch_Class/index.html#//apple_ref/occ/instp/UITouch/phase)属性里。
+
 注意： 这些方法跟手势识别状态没有关联，比如UIGestureRecognizerStateBegan 和 UIGestureRecognizerStateEnded等。手势识别器状态严格表示手势识别器自身的阶段，不表示正在被识别的触摸对象阶段。
