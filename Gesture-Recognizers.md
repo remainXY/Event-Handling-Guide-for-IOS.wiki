@@ -252,3 +252,109 @@ requireGestureRecognizerToFail:方法给接受者发送了一个消息，并且�
 每个方法都跟一个触摸阶段相关联，比如，touchesBegan:withEvent:方法跟[UITouchPhaseBegan](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UITouch_Class/index.html#//apple_ref/c/econst/UITouchPhaseBegan)方法相关联。触摸对象阶段被存储在其[phase](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UITouch_Class/index.html#//apple_ref/occ/instp/UITouch/phase)属性里。
 
 注意： 这些方法跟手势识别状态没有关联，比如UIGestureRecognizerStateBegan 和 UIGestureRecognizerStateEnded等。手势识别器状态严格表示手势识别器自身的阶段，不表示正在被识别的触摸对象阶段。
+## 调节触摸事件到视图的传递
+有时你可能需要在手势识别之前接收到一个触摸事件。但是在你可以改变触摸到视图的传递路径之前，你需要理解其默认行为。在简单情况下，当一个触摸发生时，触摸对象从UIApplication对象传递到UIWindow对象。然后，窗口首先把触摸事件发送给与触摸发生的视图上相关联的任何手势识别器，而不是先发送给视图对象自身。
+
+图1-5 触摸事件的默认传递路径
+![](https://developer.apple.com/library/ios/documentation/EventHandling/Conceptual/EventHandlingiPhoneOS/Art/path_of_touches_2x.png)
+### 手势识别首先识别一个触摸事件
+窗口把触摸对象延迟传递给视图，遮掩给手势识别就可以先分析触摸事件。延迟期间，如果手势识别识别出了一个触摸手势，然后窗口就绝不会再把触摸对象传递给视图，并且还取消任何先前传递给视图的任何触摸对象，这些触摸对象都是被识别序列的一部分。
+例如，如果你有一个手势识别用来识别一个离散的手势，该手势要求一个双手指的触摸，该触摸就会被解释为两个单独的触摸对象。当触摸发生时，触摸对象从应用程序对象传递到触摸发生视图的窗口对象，然后发生以下序列，请看图1-6.
+
+图1-6 触摸消息序列
+![](https://developer.apple.com/library/ios/documentation/EventHandling/Conceptual/EventHandlingiPhoneOS/Art/recognize_touch_2x.png)
+1. 窗口在开始（Began）阶段发送两个触摸对象————通过[touchesBegan:withEvent:](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIGestureRecognizer_Class/index.html#//apple_ref/occ/instm/UIGestureRecognizer/touchesBegan:withEvent:)方法给手势识别。手势识别还不能识别该手势，因此它的状态时可能（Possible）状态，窗口发送这些同样的触摸事件给手势识别相关的视图。
+2. 窗口在移动（Moved）阶段发送两个触摸对象————通过[touchesMoved:withEvent:](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIGestureRecognizer_Class/index.html#//apple_ref/occ/instm/UIGestureRecognizer/touchesMoved:withEvent:)方法给手势识别。识别器仍然不能检测该手势，状态还是处于可能（Possible）状态，窗口然后发送这些触摸事件到相关联的视图。
+3. 窗口在结束（Ended）阶段发送一个触摸对象————通过[touchesEnded:withEvent:](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIGestureRecognizer_Class/index.html#//apple_ref/occ/instm/UIGestureRecognizer/touchesEnded:withEvent:)方法给手势识别。虽然该触摸对象对于手势来说信息还不够，但是窗口还是把该对象扣住（withhold）不发送给视图。
+4. 窗口在结束（Ended）阶段发送另一个触摸对象。手势识别是可以识别出该手势的，因此把该状态设置为被识别（Recongnized）状态，就在第一个操作信息被发送之前，视图调用[touchesCancelled:withEvent:](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIResponder_Class/index.html#//apple_ref/occ/instm/UIResponder/touchesCancelled:withEvent:)方法来使先前在开始（Began）和移动（Moved）阶段发送的触摸对象无效，触摸事件在结束(Ended)阶段被取消。
+现在假设手势识别在最后一步确定它正在分析的多点触摸序列不是它的手势，它把状态设置为[UIGestureRecognizerStateFailed](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIGestureRecognizer_Class/index.html#//apple_ref/c/econst/UIGestureRecognizerStateFailed），然后窗口在结束（Ended）阶段发送这两个触摸对象给其相关联的视图————通过[touchesEnded:withEvent:](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIResponder_Class/index.html#//apple_ref/occ/instm/UIResponder/touchesEnded:withEvent:)消息。
+一个连续手势的手势识别遵循一个相似的序列，除了它更有可能在触摸对象到达结束（Ended）阶段之前就识别出它的手势，一旦识别出它的手势，它把状态设置为[UIGestureRecognizerStateBegan](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIGestureRecognizer_Class/index.html#//apple_ref/c/econst/UIGestureRecognizerStateBegan)（而不是被识别（Recongnized）状态）。窗口把多点触摸序列中的所有子序列触摸对象发送给手势识别器，而不是发送到相关联的视图。
+### 影响到视图的各个触摸额传递
+你可以改变[UIGestureRecognizer](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIGestureRecognizer_Class/index.html#//apple_ref/occ/cl/UIGestureRecognizer)特性的几个值来改变默认传递路径，让它们以特定的方式传递。如果你改变这些默认的特性值，一下行为将发生变化：
+* delaysTouchesBegan（默认为NO）————正常情况下，窗口在开始（Began）和移动（Moved）阶段把触摸对象发送给视图和手势识别器。把delaysTouchesBegan设置为YES，使得窗口不会在开始（Began）阶段把触摸对象发送给视图。这确保当手势识别识别出这个手势后，没有把部分触摸事件传递给相关联的视图。当你设置这个属性的时候，请小心，因为它可能使你的界面反应看起来迟钝。
+这个设置提供了类似[delaysContentTouches](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIScrollView_Class/index.html#//apple_ref/occ/instp/UIScrollView/delaysContentTouches)在UIScrollView上的行为。在这种情况下，当滚动在开始触摸不久后发生，滚动视图对象的子视图不会接收到此触摸，所以并没有视觉反馈（visual feedback）。
+* delaysTouchesEnded（默认为YES）————当该特性值被设置为YES时，它确保视图不会完成一个动作，而该动作是手势可能想在稍后取消的。当一个手势识别器正在分析一个触摸事件时，窗口不会在结束（Ended）阶段把触摸对象传递给相关联的视图，如果一个手势识别器识别出它的手势，则触摸对象被取消。如果手势识别器没有识别出它的手势，窗口通过一个touchesEnded:withEvent:消息把这些对象传递给视图。设置该特性为NO，允许视图和手势识别器可以同时在结束（Ended）阶段分析触摸对象。
+例如，设想一个视图有一个点击的手势识别器，它要求双击，然后用户双击了该视图。把特性值设置为YES之后，视图获得touchesBegan:withEvent:, touchesBegan:withEvent:,touchesCancelled:withEvent:,和touchesCancelled:withEvent:，它表示在touchesBegan:withEvent:消息中，视图可以识别一个双击。
+如果一个手势识别器检测不到一个不属于该手势的触摸，它可以把该触摸直接传递给它的视图，要想实现它，手势识别需要对自己调用[ignoreTouch:forEvent:](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIGestureRecognizer_Class/index.html#//apple_ref/occ/instm/UIGestureRecognizer/ignoreTouch:forEvent:)方法，它在触摸对象中传递。
+## 创建一个自定义的手势识别器
+要想实现一个自定义手势识别器，首先在Xcode里创建[UIGestureRecognizer](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIGestureRecognizer_Class/index.html#//apple_ref/occ/cl/UIGestureRecognizer)的子类，然后在子类的头文件中加入以下import指令。
+
+`#import <UIKit/UIGestureRecognizerSubclass.h>`
+下一步，从UIGestureRecognizerSubclass.h中拷贝以下方法声明到你的头文件，这些是你在子类中需要重写的方法。
+```swift
+- (void)reset;
+- (void)touchesBegan:(NSSet *)touches withEvent:(UIEvent *)event;
+- (void)touchesMoved:(NSSet *)touches withEvent:(UIEvent *)event;
+- (void)touchesEnded:(NSSet *)touches withEvent:(UIEvent *)event;
+- (void)touchesCancelled:(NSSet *)touches withEvent:(UIEvent *)event;
+```
+这些方法跟早先在[An App Receives Touches in the Touch-Handling Methods](https://developer.apple.com/library/ios/documentation/EventHandling/Conceptual/EventHandlingiPhoneOS/GestureRecognizer_basics/GestureRecognizer_basics.html#//apple_ref/doc/uid/TP40009541-CH2-SW38)中所描述的相关触摸事件处理有完全相同的签名和行为。在所有这些需要重写的方法中，你必须调用父类的实现，及时该方法有一个null实现。
+注意： UIGestureRecognizerSubclass.h中的[state](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIGestureRecognizer_Class/index.html#//apple_ref/occ/instm/UIGestureRecognizer/state)特性目前是readwrite状态而不是readonly状态，就跟它在UIGestureRecognizer.h中一样，你的子类可以通过给特性分配[UIGestureRecognizerState](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIGestureRecognizer_Class/index.html#//apple_ref/c/tdef/UIGestureRecognizerState)常量来改变其状态。
+### 为自定义的手势识别实现触摸事件处理方法
+一个自定义的手势识别实现的核心是四个方法：[touchesBegan:withEvent:](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIGestureRecognizer_Class/index.html#//apple_ref/occ/instm/UIGestureRecognizer/touchesBegan:withEvent:)，[touchesMoved:withEvent:](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIGestureRecognizer_Class/index.html#//apple_ref/occ/instm/UIGestureRecognizer/touchesMoved:withEvent:)，[touchesEnded:withEvent:](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIGestureRecognizer_Class/index.html#//apple_ref/occ/instm/UIGestureRecognizer/touchesEnded:withEvent:)和[touchesCancelled:withEvent:](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIGestureRecognizer_Class/index.html#//apple_ref/occ/instm/UIGestureRecognizer/touchesCancelled:withEvent:)。在这些方法中，你通过设置一个手势识别器的状态，把低级别的触摸事件解析为手势识别。列表1-8创建了一个离散单击勾选（checkmark）手势识别器，它记录了手势的中心点————即勾的上升开始点————这样客户就可以获取这个值。
+该例子只有一个简单的单一视图，但是大多的应用程序都有多个视图。一般来说你应该把触摸位置转换为屏幕的坐标系，这样你就可以正确的识别出跨越多个视图的手势。
+
+列表1-8 实现一个勾（checkmark）的手势识别
+```swift
+#import <UIKit/UIGestureRecognizerSubclass.h>
+ 
+// Implemented in your custom subclass
+- (void)touchesBegan:(NSSet *)touches withEvent:(UIEvent *)event {
+    [super touchesBegan:touches withEvent:event];
+    if ([touches count] != 1) {
+        self.state = UIGestureRecognizerStateFailed;
+        return;
+    }
+}
+ 
+- (void)touchesMoved:(NSSet *)touches withEvent:(UIEvent *)event {
+    [super touchesMoved:touches withEvent:event];
+    if (self.state == UIGestureRecognizerStateFailed) return;
+    UIWindow *win = [self.view window];
+    CGPoint nowPoint = [touches.anyObject locationInView:win];
+    CGPoint nowPoint = [touches.anyObject locationInView:self.view];
+    CGPoint prevPoint = [touches.anyObject previousLocationInView:self.view];
+ 
+    // strokeUp is a property
+    if (!self.strokeUp) {
+        // On downstroke, both x and y increase in positive direction
+        if (nowPoint.x >= prevPoint.x && nowPoint.y >= prevPoint.y) {
+            self.midPoint = nowPoint;
+            // Upstroke has increasing x value but decreasing y value
+        } else if (nowPoint.x >= prevPoint.x && nowPoint.y <= prevPoint.y) {
+            self.strokeUp = YES;
+        } else {
+            self.state = UIGestureRecognizerStateFailed;
+        }
+    }
+}
+ 
+- (void)touchesEnded:(NSSet *)touches withEvent:(UIEvent *)event {
+    [super touchesEnded:touches withEvent:event];
+    if ((self.state == UIGestureRecognizerStatePossible) && self.strokeUp) {
+        self.state = UIGestureRecognizerStateRecognized;
+    }
+}
+ 
+- (void)touchesCancelled:(NSSet *)touches withEvent:(UIEvent *)event {
+    [super touchesCancelled:touches withEvent:event];
+    self.midPoint = CGPointZero;
+    self.strokeUp = NO;
+    self.state = UIGestureRecognizerStateFailed;
+}
+```
+离散手势和连续手势的状态过渡是不一样的，正如在[Gesture Recognizers Operate in a Finite State Machine](https://developer.apple.com/library/ios/documentation/EventHandling/Conceptual/EventHandlingiPhoneOS/GestureRecognizer_basics/GestureRecognizer_basics.html#//apple_ref/doc/uid/TP40009541-CH2-SW22)中描述的那样。当你创建一个自定义的手势识别时，你通过给它分配响应的状态来表明它是离散手势或连续手势。比如，列表1-8中的勾选（checkmark）手势识别，它不会把状态设置为开始（Began）或者过渡（Changed）状态，因为它是离散手势。
+当你子类化一个手势识别时，最重要的事情是正确的设置手势识别器的状态（[state](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIGestureRecognizer_Class/index.html#//apple_ref/occ/instm/UIGestureRecognizer/state)）。为了手势识别的像预期那样交互，iOS需要了解一个手势识别的状态。比如,如果你想要实现同时识别或者要求一个手势识别失败，iOS需要了解手势识别的当前状态。
+关于创建自定义手势识别的更多信息，请参阅[WWDC 2012: Building Advanced Gesture Recognizers](https://developer.apple.com/videos/wwdc/2012/?id=233)。
+### 重置手势识别的状态
+如果你的手势识别过渡到被识别（Recongnized），结束（Ended），取消（Canceled）或者失败（Failed）状态，[UIGestureRecognizer](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIGestureRecognizer_Class/index.html#//apple_ref/occ/cl/UIGestureRecognizer)类刚好在手势识别过渡回可能（Possible）状态前调用[reset](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIGestureRecognizer_Class/index.html#//apple_ref/occ/instm/UIGestureRecognizer/reset)方法。
+实现reset方法来重置任何内部状态，这样你的手势识别器能准备进行识别手势的一个新的尝试，正如列表1-9所示。当手势识别从方法返回后，它将不再接收任何正在进行的触摸事件的更新。
+
+列表1-9 重置一个手势识别
+```swift
+- (void)reset {
+    [super reset];
+    self.midPoint = CGPointZero;
+    self.strokeUp = NO;
+}
+```
