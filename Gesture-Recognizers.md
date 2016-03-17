@@ -235,3 +235,19 @@ requireGestureRecognizerToFail:方法给接受者发送了一个消息，并且�
 
 ## 手势识别解释原始触摸事件
 目前为止，你已经学习了关于手势以及应用程序如何识别并响应它们。然而，要想创建一个自定义手势识别或想控制手势识别如何跟视图的触摸事件处理相交互，你需要更具体地思考触摸和事件的方方面面。
+### 一个事件包含了当前多点触控序列的所有触控
+在iOS中，一个触摸是一个手指在屏幕上的显示或运动。一个手势有一个或多个触摸，它由[UITouch](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UITouch_Class/index.html#//apple_ref/occ/cl/UITouch)对象表示。比如，一个捏闭（pinch-close）手势有两个触摸————两个手指在屏幕上从相反方向朝着彼此移动。
+一个事件包含一个多点触摸序列的所有触摸。一个多点触摸序列以一个手指触摸屏幕开始，以最后一个手指离开屏幕结束。当一个手指移动时，iOS将事件发送给触摸对象。一个多点触摸事件由[UIEventTypeTouches](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIEvent_Class/index.html#//apple_ref/c/econst/UIEventTypeTouches)类型的[UIEvent](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIEvent_Class/index.html#//apple_ref/occ/cl/UIEvent)对象表示。
+每个触摸对象只跟踪一个手指，并且只在触摸序列期间跟踪。在序列期间，UIKit跟踪手指并且更新触摸对象的各种属性。这些属性包括触摸阶段它在视图中的位置，它的前一个位置，以及它的时间戳。
+触摸阶段表明一个触摸何时开始，它是移动还是静止的，以及它何时结束————当手指不在触摸屏幕的时间。正如图1-4所示，应用程序在任何触摸的每个阶段之间接收事件对象。
+
+图1-4 一个多点触摸序列和触摸阶段![](https://developer.apple.com/library/ios/documentation/EventHandling/Conceptual/EventHandlingiPhoneOS/Art/event_touch_time_2x.png)
+注意：手指没有鼠标点击精确，当用户触摸屏幕时，接触的区域实际上是椭圆的，并且会比用户期待的位置稍微偏低。该接触面会根据手指的尺寸和方向，手指使用时的压力，哪根手指以及其他因素的不同而发生改变。底层多点触摸系统会替你分析该信息并计算一个点击点，因此你不需要自己写代码来实现它。
+### 应用程序在触摸处理方法中接收触摸事件
+在一个多点触摸序列期间，应用程序在新触摸事件发生或者给出的触摸阶段发生改变时发送这些信息，他调用以下方法：
+* [touchesBegan:withEvent:](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIResponder_Class/index.html#//apple_ref/occ/instm/UIResponder/touchesBegan:withEvent:)方法，当一个或多个手指触摸屏幕时调用。
+* [touchesMoved:withEvent:](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIResponder_Class/index.html#//apple_ref/occ/instm/UIResponder/touchesMoved:withEvent:)方法，当一个或多个手势移动时调用。
+* [touchesEnded:withEvent:](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIResponder_Class/index.html#//apple_ref/occ/instm/UIResponder/touchesEnded:withEvent:)方法，当一个或多个手指离开屏幕时调用。
+* [touchesCancelled:withEvent:](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIResponder_Class/index.html#//apple_ref/occ/instm/UIResponder/touchesCancelled:withEvent:)方法，当触摸序列被系统事件取消时调用，比如有一个来电。
+每个方法都跟一个触摸阶段相关联，比如，touchesBegan:withEvent:方法跟[UITouchPhaseBegan](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UITouch_Class/index.html#//apple_ref/c/econst/UITouchPhaseBegan)方法相关联。触摸对象阶段被存储在其[phase](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UITouch_Class/index.html#//apple_ref/occ/instp/UITouch/phase)属性里。
+注意： 这些方法跟手势识别状态没有关联，比如UIGestureRecognizerStateBegan 和 UIGestureRecognizerStateEnded等。手势识别器状态严格表示手势识别器自身的阶段，不表示正在被识别的触摸对象阶段。
