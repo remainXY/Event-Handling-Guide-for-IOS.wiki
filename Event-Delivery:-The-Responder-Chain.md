@@ -5,5 +5,38 @@
 * 触摸事件.对于触摸事件，窗口对象首先尝试将事件传递给事件发生的视图，那个视图被称为点击测试（hit-test）视图。寻找hit-test视图的过程被称作hit-testing，请参阅[Hit-Testing Returns the View Where a Touch Occurred](https://developer.apple.com/library/ios/documentation/EventHandling/Conceptual/EventHandlingiPhoneOS/event_delivery_responder_chain/event_delivery_responder_chain.html#//apple_ref/doc/uid/TP40009541-CH4-SW4)
 * 动作和远程控制事件.对于动作和远程控制事件，窗口对象把摇晃动作或者远程控制事件发送给第一响应者来处理。了解第一响应者请参阅[The Responder Chain Is Made Up of Responder Objects](https://developer.apple.com/library/ios/documentation/EventHandling/Conceptual/EventHandlingiPhoneOS/event_delivery_responder_chain/event_delivery_responder_chain.html#//apple_ref/doc/uid/TP40009541-CH4-SW1)
 这些事件路径的最终目标是找到一个对象可以处理和响应指定事件。因此，UIKit最先把事件传递给最适合处理该事件的对象。对于触摸事件，这个对象是点击测试（hit-test）视图，对于其他的事件，这个对象是第一响应者。之后的章节讲述了关于如何决定点击测试（hit-test）视图和第一响应者的对象的更多细节。
+
 ## Hit-Testing返回触摸事件发生的视图
 iOS使用hit-testing来找到事件发生的视图。Hit-Testing包含了检查触摸事件是否发生在任何视图相关对象的范围内，如果是，则递归的检查所有视图的子视图。在视图层次中最底层的视图，如果它包含了触摸点，那么它就是hit-test视图。等iOS决定了hit-test视图，它把触摸事件传递给该视图进行处理。
+假设用户触摸了图2-1中的视图E，iOS通过检查子视图来找到hit-test视图：
+
+1. 因为触摸发生在视图A的范围内，所以它检查子视图B和C。
+2. 触摸的发生不在视图B的范围内，但是它在视图C的范围内，所以它检查子视图D和E。
+3. 触摸的发生不在视图D的范围内，但是它在视图E的范围内。
+
+图2-1 Hit-Testing返回触摸发生的子视图
+
+![](https://developer.apple.com/library/ios/documentation/EventHandling/Conceptual/EventHandlingiPhoneOS/Art/hit_testing_2x.png)
+
+[hitTest:withEvent](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIView_Class/index.html#//apple_ref/occ/instm/UIView/hitTest:withEvent:)方法为给定的CGPoint和UIEvent返回hit-test视图。hitTest:withEvent:方法通过自身调用[pointInside:withEvent:](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIView_Class/index.html#//apple_ref/occ/instm/UIView/pointInside:withEvent:)方法开始，如果传递到方法hitTest:withEvent:内的点在视图范围内，pointInside:withEvent:返回YES，然后方法递归地给每个子视图调用hitTest:withEvent:方法并返回YES。
+如果传递到hitTest:withEvent:方法的点不在视图的范围内，pointInside:withEvent方法返回NO，此点被忽略，并且hitTest:withEvent:返回nil。如果一个子视图返回NO，那么视图层次的整个分支都会被忽略，因为如果触摸事件没有发生在那个子视图中，那么事件也不会在任何一个该视图的子视图中发生。这意味着在一个子视图中的任何点，如果它在其父视图的外面，那么它不能接受触摸事件，因为触摸点必须在父视图和子视图的范围内。但是如果子视图的[clipsToBounds](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIView_Class/index.html#//apple_ref/occ/instm/UIView/clipsToBounds)特性被设置为NO时这些可以发生。
+注意：一个触摸对象在生命周期内跟它们的hit-test视图相关，即使触摸事件在稍后会移出该视图。
+hit-test是第一处理触摸事件的视图。如果hit-test视图不能处理该事件，事件沿着视图的响应链传递直到系统找到可以处理该事件的视图，响应链在[The Responder Chain Is Made Up of Responder Objects ](https://developer.apple.com/library/ios/documentation/EventHandling/Conceptual/EventHandlingiPhoneOS/event_delivery_responder_chain/event_delivery_responder_chain.html#//apple_ref/doc/uid/TP40009541-CH4-SW1)中有描述。
+## 响应链由响应者对象组成
+很多类型的事件都在事件传递中依赖响应链，响应链是一系列相连的响应者对象，它由第一个响应者开始，以应用对象结束。如果第一响应者不能处理该事件，它把事件传递给响应链中的下一个响应者。
+响应者对象是可以响应并处理各种事件的对象。[UIResponder](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIResponder_Class/index.html#//apple_ref/occ/cl/UIResponder)类是所有响应者对象的基类，它为事件处理和通用响应者行为都定义了可编程的接口。UIApplication，UIViewController和UIView的实例都是响应者，就是说所有的视图和大多数主要对象都是响应者，请注意Core动画层不是响应者。
+第一响应者被设计为首先接收事件。通常，第一响应者是一个视图对象，一个对象通过实现以下事情可以成为第一响应者：
+
+1. 重写[ canBecomeFirstResponder](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIResponder_Class/index.html#//apple_ref/occ/instm/UIResponder/canBecomeFirstResponder)方法并返回YES
+2. 接收一个[ becomeFirstResponder](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIResponder_Class/index.html#//apple_ref/occ/instm/UIResponder/becomeFirstResponder)消息，如果必要，一个对象可以给自己发送消息。
+
+注意：确保你的应用程序在把一个对象分配为第一响应者之前已经建立了它的对象图。比如：通常你重写[viewDidAppear:](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIViewController_Class/index.html#//apple_ref/occ/instm/UIViewController/viewDidAppear:)方法时会调用[becomeFirstResponder](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIResponder_Class/index.html#//apple_ref/occ/instm/UIResponder/becomeFirstResponder)方法。如果你尝试在[ viewWillAppear:](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIViewController_Class/index.html#//apple_ref/occ/instm/UIViewController/viewWillAppear:)方法里分配第一响应者，那么你的对象图还没有建立，所以becomeFirstResponder方法返回NO。
+事件并不是依赖响应链的唯一对象，响应链可以用于以下所有对象：
+* 触摸事件.如果hit-test视图无法处理一个触摸事件，该事件在以hit-test视图开始的响应链中往上传递。
+* 动作事件.要想用UIKit处理摇动事件，第一响应者必须实现UIResponder类的[ motionBegan:withEvent:](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIResponder_Class/index.html#//apple_ref/occ/instm/UIResponder/motionBegan:withEvent:)方法或者[ motionEnded:withEvent:](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIResponder_Class/index.html#//apple_ref/occ/instm/UIResponder/motionEnded:withEvent:)方法，参见[Detecting Shake-Motion Events with UIEvent](https://developer.apple.com/library/ios/documentation/EventHandling/Conceptual/EventHandlingiPhoneOS/motion_event_basics/motion_event_basics.html#//apple_ref/doc/uid/TP40009541-CH6-SW2)。
+* 远程控制事件.要想处理远程控制事件，第一响应者必须实现UIResponder类的[ remoteControlReceivedWithEvent:](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIResponder_Class/index.html#//apple_ref/occ/instm/UIResponder/remoteControlReceivedWithEvent:)方法。
+* 动作消息.当用户操纵一个控件，比如一个按钮或开关，并且操作方法的目标为nil时，消息通过以控件视图开始的响应链里被发送。
+* 编辑菜单消息.当用户点击了编辑菜单命令时，iOS使用一个响应链来找出实现必要方法的对象(比如cut，copy，以及paste)。更多信息，请参看[Displaying and Managing the Edit Menu](https://developer.apple.com/library/ios/documentation/StringsTextFonts/Conceptual/TextAndWebiPhoneOS/AddingCustomEditMenuItems/AddingCustomEditMenuItems.html#//apple_ref/doc/uid/TP40009542-CH13)以及示例代码项目CopyPasteTile。
+* 文本编辑.当用户点击一个文本区域或一个文本视图时，该视图自动成为第一响应者。默认情况下，虚拟键盘出现以后文本区或者文本视图成为可编辑状态。你可以显示一个自定义输入视图来取代键盘，如果它更适合你的应用程序，你还可以添加一个自定义输入视图到任何响应者对象。更多信息，请参考[Custom Views for Data Input](https://developer.apple.com/library/ios/documentation/StringsTextFonts/Conceptual/TextAndWebiPhoneOS/InputViews/InputViews.html#//apple_ref/doc/uid/TP40009542-CH12)。
+
+UIKit自动把用户点击的文本区或文本视图设置为第一响应者，应用程序必须明确的通过becomeFirstResponder方法设置所有其他第一响应者对象。
