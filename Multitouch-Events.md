@@ -6,6 +6,9 @@
 | 手势 | UIKit类 |
 | -----|:----:|
 |子类|你为什么会选择这个子类作为你的第一响应者|
-|[UIView](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIView_Class/index.html#//apple_ref/occ/cl/UIView)|UIView子类实现自定义绘制视图|
+|[UIView](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIView_Class/index.html#//apple_ref/occ/cl/UIView)|选择UIView子类，实现自定义绘制视图|
+|[UIViewController](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIViewController_Class/index.html#//apple_ref/occ/cl/UIViewController)|选择UIViewController，如果你还需要处理其他类型的事件，比如摇动事件|
+|[UIControl](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIControl_Class/index.html#//apple_ref/occ/cl/UIControl)|UIControl子类，实现自定义的控件触摸行为|
+|[UIApplication](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIApplication_Class/index.html#//apple_ref/occ/cl/UIApplication)和[UIWindow](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIWindow_Class/index.html#//apple_ref/occ/cl/UIWindow)|这是罕见的，因为通常是不继承UIApplication类和UIWindow类的|
 
 
