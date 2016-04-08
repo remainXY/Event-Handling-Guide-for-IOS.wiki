@@ -40,3 +40,28 @@ hit-test是第一处理触摸事件的视图。如果hit-test视图不能处理�
 * 文本编辑.当用户点击一个文本区域或一个文本视图时，该视图自动成为第一响应者。默认情况下，虚拟键盘出现以后文本区或者文本视图成为可编辑状态。你可以显示一个自定义输入视图来取代键盘，如果它更适合你的应用程序，你还可以添加一个自定义输入视图到任何响应者对象。更多信息，请参考[Custom Views for Data Input](https://developer.apple.com/library/ios/documentation/StringsTextFonts/Conceptual/TextAndWebiPhoneOS/InputViews/InputViews.html#//apple_ref/doc/uid/TP40009542-CH12)。
 
 UIKit自动把用户点击的文本区或文本视图设置为第一响应者，应用程序必须明确的通过becomeFirstResponder方法设置所有其他第一响应者对象。
+## 响应链遵循一条特定的传递路径
+如果初始对象——hit-test视图或者第一响应链——不能处理一个事件，UIKit会把事件传递给响应链中的下一个响应者，每个响应者决定是否想要处理该事件或者调用[nextResponder](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIResponder_Class/index.html#//apple_ref/occ/cl/UIResponder)方法把该事件传递给它的下一个响应者，该过程一直持续到找到一个响应者来处理该事件或者没有任何其他的响应者。
+当iOS检测到一个事件的时候，响应者链序列开始并把事件传递给一个初始对象，初始对象通常为一个视图，初始视图可以首先处理这个事件。图2-2显示了为两个应用程序配置的两个不同事件的传递路径。应用程序的事件传递路径依赖于它的特定结构，但是所有的事件传递路径遵循同样的试探法(heuristics)。
+图2-2 iOS上的响应者链
+
+![](https://developer.apple.com/library/ios/documentation/EventHandling/Conceptual/EventHandlingiPhoneOS/Art/iOS_responder_chain_2x.png)
+
+对于左边的应用程序，事件沿着以下路径：
+
+1. 初始视图尝试处理事件或者消息，如果它不能处理该事件，它将该事件传递给它的父视图，因为初始视图在它的视图控制器的视图层次里不是最顶层视图。
+2. 父视图尝试处理该事件，如果父视图不能处理该事件，它把事件传递给父视图的父视图，因为该父视图还不是视图层次结构里的最顶层视图。
+3. 视图控制器的视图层次结构中的最顶层视图尝试处理该事件，如果它还是不能处理该事件，它把事件传递给它的视图控制器。
+4. 视图控制器尝试处理该事件，如果它也不能处理该事件，则把事件传递给窗口。
+5. 如果窗口还是不能处理该事件，它把事件传递给单个应用程序对象。
+6. 如果应用程序对象还是不能处理该事件，它把事件丢弃。
+
+右边的应用程序沿着稍微不同的路径，但是所有的事件传递路径遵循这些探索法：
+
+1. 一个视图在它的视图控制器的视图层次中把事件向上传递，直到它达到最顶层视图。
+2. 最顶层视图把事件传递给它的视图控制器。
+3. 视图控制器把事件传递给它的最顶层视图的父视图。重复步骤1-3知道事件到达根视图控制器。
+4. 根视图控制器把事件传递给窗口对象。
+5. 窗口把事件传递给应用程序对象。
+
+重要提示：如果你实现了一个自定义的视图用UIKit来处理远程控制事件，动作消息，摇晃动作事件，或者编辑菜单信息，不要直接把事件或消息分配给[nextResponder](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIResponder_Class/index.html#//apple_ref/occ/instm/UIResponder/nextResponder)并且在响应链里向上发送。相反，调用父类的当前事件的处理方法的实现方法并让UIKit为你处理响应链的遍历过程。
