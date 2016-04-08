@@ -3,7 +3,9 @@
 ## 创建UIResponder的子类
 你的应用程序要实现自定义的触摸事件处理，首先要创建一个responder类的子类，这个子类可以是下列中的任何一个：
 
-
-
+| 手势 | UIKit类 |
+| -----|:----:|
+|子类|你为什么会选择这个子类作为你的第一响应者|
+|[UIView](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UIView_Class/index.html#//apple_ref/occ/cl/UIView)|UIView子类实现自定义绘制视图|
 
 
