@@ -22,6 +22,7 @@ iOS的控制层和外部附件向应用程序发送远程控制事件，这些�
 * 创建应用程序的用户界面的不同方面
 * 视图和视图控制器的工作原理以及如何定义它们
 如果你对这些不熟悉，那么请开始阅读Start Developing iOS Apps Toda，然后，请务必阅读[View Programming Guide for iOS](https://developer.apple.com/library/ios/documentation/WindowsViews/Conceptual/ViewPG_iPhoneOS/Introduction/Introduction.html#//apple_ref/doc/uid/TP40009503)或者[View Controller Programming Guide for iOS](https://developer.apple.com/library/ios/featuredarticles/ViewControllerPGforiPhoneOS/index.html#//apple_ref/doc/uid/TP40007457)，或者两者都读。
+
 # 请参阅
 以同样的方式，iOS设备提供触摸和设备运动的数据，大多数iOS设备具有GPS和指南针的功能，这些生成的低级的数据你的应用程序可能会感兴趣。[Location and Maps Programming Guide](https://developer.apple.com/library/ios/documentation/UserExperience/Conceptual/LocationAwarenessPG/Introduction/Introduction.html#//apple_ref/doc/uid/TP40009497)将讨论如何接收和处理位置数据。
 对于先进的手势识别技术，比如平滑的曲线并施加一个低通过的过滤器，参看：[WWDC 2012: Building Advanced Gesture Recognizers](https://developer.apple.com/videos/wwdc/2012/?id=233)。
